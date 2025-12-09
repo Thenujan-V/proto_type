@@ -1,0 +1,54 @@
+server:
+  port: 8075
+
+spring:
+  application:
+    name: apiService
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/fileEncryption
+
+services:
+  file:
+    upload-url: http://file-service/upload
+    download-url: http://file-service/download
+
+cloud:
+  gateway:
+    default-filters:
+      - TokenRelay
+    routes:
+      - id: file-service
+        uri: lb://FILE-SERVICE
+        predicates:
+          - Path=/file-service/**
+      - id: user-service
+        uri: lb://USER-SERVICE
+        predicates:
+          - Path=/user-service/**
+      - id: crypto-service
+        uri: lb://CRYPTO-SERVICE
+        predicates:
+          - Path=/crypto-service/**
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
